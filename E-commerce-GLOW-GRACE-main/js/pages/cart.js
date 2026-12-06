@@ -80,6 +80,14 @@ function setupEventListeners() {
             handleRemove(id);
         }
     });
+
+    checkoutForm.addEventListener('submit', handleCheckout);
+
+    modalCloseBtn.addEventListener('click', () => {
+        modal.classList.remove('active');
+        overlay.classList.remove('active');
+        window.location.href = 'index.html';
+    });
 }
 
 /**
@@ -145,4 +153,33 @@ async function handleCheckout(e) {
     //          - Agregar la clase 'active' a modal y a overlay
     // TODO: 5. En el catch: alert('Hubo un error al procesar tu compra. Por favor, intenta de nuevo.')
     // TODO: 6. En el finally: volver a habilitar confirmBtn y regresarle su texto original
+
+    e.preventDefault();
+
+    if(!cart){
+        alert('Tu carrito esta vacio. Agrega productos antes de confirmar la compra.')
+        return;
+    }
+    const originalText = confirmBtn.textContent;
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'Procesando...';
+
+    try {
+        const result = await sendCheckout(cart);
+
+        document.getElementById('modal-transaction-id').textContent = `#${result.id}`;
+        document.getElementById('modal-products-count').textContent = getCartUnitCount();
+
+        clearCart();
+        renderCartPage();
+
+        modal.classList.add('active');
+        overlay.classList.add('active');
+    } catch (error) {
+        console.error(error);
+        alert('Hubo un error al procesar tu compra. Por favor, intenta de nuevo.');
+    } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = originalText;
+    }
 }
